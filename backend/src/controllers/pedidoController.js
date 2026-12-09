@@ -145,7 +145,89 @@ const obtenerPedidosPorUsuario = async (req, res) => {
         });
     }
 };
+
+const pagarPedido = async (req, res) => {
+    const idPedido = Number(req.params.id);
+    const idUsuario = Number(req.body?.id_usuario);
+
+    if (
+        !Number.isInteger(idPedido) ||
+        idPedido < 1 ||
+        !Number.isInteger(idUsuario) ||
+        idUsuario < 1
+    ) {
+        return res.status(400).json({
+            mensaje: 'El pedido y el usuario son obligatorios'
+        });
+    }
+
+    try {
+        const usuario = await pool.query(
+            `SELECT rol
+             FROM usuarios
+             WHERE id_usuario = $1`,
+            [idUsuario]
+        );
+
+        if (usuario.rowCount === 0) {
+            return res.status(404).json({
+                mensaje: 'No se encontró el cliente'
+            });
+        }
+
+        if (usuario.rows[0].rol !== 'CLIENTE') {
+            return res.status(403).json({
+                mensaje: 'Solo los clientes pueden pagar pedidos'
+            });
+        }
+
+        const resultado = await pool.query(
+            `UPDATE pedidos
+             SET estado = 'PAGADO'
+             WHERE id_pedido = $1
+               AND id_usuario = $2
+               AND estado = 'PENDIENTE'
+             RETURNING id_pedido, estado, total`,
+            [idPedido, idUsuario]
+        );
+
+        if (resultado.rowCount === 0) {
+            const pedido = await pool.query(
+                `SELECT estado
+                 FROM pedidos
+                 WHERE id_pedido = $1
+                   AND id_usuario = $2`,
+                [idPedido, idUsuario]
+            );
+
+            if (pedido.rowCount === 0) {
+                return res.status(404).json({
+                    mensaje: 'No se encontró el pedido de este cliente'
+                });
+            }
+
+            return res.status(409).json({
+                mensaje: 'El pedido ya fue pagado o no está pendiente'
+            });
+        }
+
+        res.json({
+            mensaje: 'Pago de demostración registrado correctamente',
+            pedido: resultado.rows[0]
+        });
+
+    } catch (error) {
+        console.error('Error al registrar el pago del pedido:', error);
+
+        res.status(500).json({
+            mensaje: 'No se pudo registrar el pago del pedido'
+        });
+    }
+};
+
+
 module.exports = {
     crearPedido,
-    obtenerPedidosPorUsuario
+    obtenerPedidosPorUsuario,
+    pagarPedido
 };
