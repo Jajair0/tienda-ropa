@@ -87,6 +87,9 @@ async function cargarPedidos() {
 
             tarjeta.classList.add('pedido-card');
 
+            const pendiente =
+                String(pedido.estado).toUpperCase() === 'PENDIENTE';
+
 
             const fecha =
                 new Date(pedido.fecha_pedido);
@@ -106,7 +109,7 @@ async function cargarPedidos() {
                 <p>
                     Estado:
                     <strong>
-                        ${pedido.estado}
+                        ${pendiente ? 'Pendiente de pago' : pedido.estado}
                     </strong>
                 </p>
 
@@ -116,6 +119,15 @@ async function cargarPedidos() {
                         S/ ${Number(pedido.total).toFixed(2)}
                     </strong>
                 </p>
+
+                ${pendiente && usuario.rol === 'CLIENTE' ? `
+                    <button
+                        class="btn-pagar-pedido"
+                        onclick="pagarPedido(${pedido.id_pedido})"
+                    >
+                        Pagar pedido (demo)
+                    </button>
+                ` : ''}
 
             `;
 
@@ -138,6 +150,56 @@ async function cargarPedidos() {
                 No se pudieron cargar tus pedidos.
             </p>
         `;
+    }
+}
+
+
+async function pagarPedido(idPedido) {
+
+    const usuario = JSON.parse(
+        localStorage.getItem('usuario')
+    );
+
+    if (!usuario || usuario.rol !== 'CLIENTE') {
+        alert('Inicia sesión con una cuenta de cliente para pagar este pedido.');
+        return;
+    }
+
+    const confirmar = confirm(
+        'Pago de demostración: no se realizará ningún cobro real. ¿Deseas marcar este pedido como pagado?'
+    );
+
+    if (!confirmar) {
+        return;
+    }
+
+    try {
+        const respuesta = await fetch(
+            `http://localhost:3000/api/pedidos/${idPedido}/pagar`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    id_usuario: usuario.id_usuario
+                })
+            }
+        );
+
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+            alert(resultado.mensaje || 'No se pudo registrar el pago.');
+            return;
+        }
+
+        alert('Pago de demostración registrado. No se realizó ningún cobro real.');
+        await cargarPedidos();
+
+    } catch (error) {
+        console.error('Error al registrar el pago:', error);
+        alert('No se pudo conectar con el servidor.');
     }
 }
 

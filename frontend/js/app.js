@@ -1,5 +1,13 @@
 const API_URL = 'http://localhost:3000/api/productos';
 
+const IMAGENES_PRODUCTOS = {
+    'polo basico blanco': '../imagenes/polo%20basico%20blanco.jpg',
+    'polo oversize negro': '../imagenes/polo%20oversize%20negro.jpg',
+    'jean clasico azul': '../imagenes/jean%20clasico%20azul.jpg',
+    'casaca denim': '../imagenes/casaca%20denim.jpg',
+    'vestido casual': '../imagenes/vestido%20casual.jpg'
+};
+
 let carrito =
     JSON.parse(localStorage.getItem('carrito')) || [];
 
@@ -20,7 +28,7 @@ async function cargarProductos() {
 
         todosLosProductos = productos;
 
-        mostrarProductos(todosLosProductos);
+        aplicarFiltroInicial();
 
     } catch (error) {
 
@@ -46,6 +54,27 @@ async function cargarProductos() {
             </div>
         `;
     }
+}
+
+
+function aplicarFiltroInicial() {
+
+    const categoriaInicial =
+        new URLSearchParams(window.location.search)
+            .get('categoria');
+
+    const selector =
+        document.getElementById('filtro-categoria');
+
+    const categoriaValida =
+        Array.from(selector.options)
+            .some(opcion => opcion.value === categoriaInicial);
+
+    if (categoriaValida) {
+        selector.value = categoriaInicial;
+    }
+
+    filtrarProductos();
 }
 
 
@@ -89,15 +118,36 @@ function mostrarProductos(productos) {
             'producto-card'
         );
 
+        const nombreNormalizado = producto.nombre
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+        const imagen = IMAGENES_PRODUCTOS[nombreNormalizado];
+        const elementoImagen = imagen
+            ? `
+                <img
+                    src="${imagen}"
+                    alt="${producto.nombre}"
+                    loading="lazy"
+                    decoding="async"
+                >
+            `
+            : `
+                <div
+                    class="producto-imagen-placeholder"
+                    role="img"
+                    aria-label="Imagen no disponible para ${producto.nombre}"
+                >
+                    <span>Melody's</span>
+                    <small>${producto.categoria}</small>
+                </div>
+            `;
 
         tarjeta.innerHTML = `
 
             <div class="producto-imagen">
 
-                <img
-                    src="https://via.placeholder.com/500x600?text=${encodeURIComponent(producto.nombre)}"
-                    alt="${producto.nombre}"
-                >
+                ${elementoImagen}
 
                 <span class="producto-categoria">
                     ${producto.categoria}

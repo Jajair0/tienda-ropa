@@ -3,10 +3,12 @@ const router = express.Router();
 
 const {
     crearPedido,
-    obtenerPedidosPorUsuario
+    obtenerPedidosPorUsuario,
+    pagarPedido
 } = require('../controllers/pedidoController');
 
 router.post('/', crearPedido);
+router.post('/:id/pagar', pagarPedido);
 router.get(
     '/usuario/:id_usuario',
      obtenerPedidosPorUsuario

@@ -11,7 +11,7 @@
     <header>
         <h1>Melody's</h1>
 
-        <nav>
+        <nav aria-label="Navegación principal">
             <a href="pedidos.html">Mis pedidos</a>
             <a href="index.html">Inicio</a>
             <a href="productos.html">Productos</a>
@@ -20,39 +20,29 @@
         </nav>
     </header>
 
-    <main>
-        <h2>Nuestros productos</h2>
-<div class="filtros-productos"> 
-    <input
-     type="text" 
-     id="buscador-productos" 
-     placeholder="Buscar productos..."
-      > 
-    <select id="filtro-categoria">
-      <option value="todas"> 
-         Todas las categorías 
-    </option>
+    <main class="productos-pagina">
+        <div class="productos-intro">
+            <p class="productos-etiqueta">DESCUBRE TU PRÓXIMO LOOK</p>
+            <h2>Nuestra colección</h2>
+            <p>Prendas elegidas para acompañarte con estilo, todos los días.</p>
+        </div>
 
-     <option value="Polos"> 
-        Polos 
-    </option> 
-    
-    <option value="Pantalones"> 
-        Pantalones 
-    </option> 
-    
-    <option value="Casacas"> 
-        Casacas 
-    </option> 
-    
-    <option value="Vestidos"> 
-        Vestidos 
-    
-    </option> 
+        <div class="filtros-productos">
+            <input
+                type="text"
+                id="buscador-productos"
+                placeholder="Busca una prenda..."
+                aria-label="Buscar productos"
+            >
+            <select id="filtro-categoria" aria-label="Filtrar por categoría">
+                <option value="todas">Todas las categorías</option>
+                <option value="Polos">Polos</option>
+                <option value="Pantalones">Pantalones</option>
+                <option value="Casacas">Casacas</option>
+                <option value="Vestidos">Vestidos</option>
+            </select>
+        </div>
 
-   </select> 
-
-</div>
         <div id="lista-productos"></div>
     </main>
 
