@@ -3,7 +3,7 @@
 ### Tu estilo, tu esencia
 
 Una tienda de ropa en línea para descubrir prendas, armar tu carrito y seguir tus pedidos.
-Construida con HTML, CSS, JavaScript, Node.js, Express y PostgreSQL.
+Construida con HTML, CSS, JavaScript, Java, Spring Boot y PostgreSQL.
 
 ---
 
@@ -31,7 +31,7 @@ Construida con HTML, CSS, JavaScript, Node.js, Express y PostgreSQL.
 | Área | Herramientas |
 | --- | --- |
 | Interfaz | HTML, CSS y JavaScript |
-| Servidor | Node.js y Express |
+| Servidor | Java 17 y Spring Boot |
 | Base de datos | PostgreSQL |
 
 ---
@@ -48,26 +48,27 @@ Con `psql`, puedes ejecutar el script desde la carpeta raíz:
 psql -U postgres -d tienda_ropa -f database/tienda_ropa.sql
 ```
 
-### 2. Configurar el backend
+### 2. Configurar Java y PostgreSQL
 
-Crea un archivo `backend/.env` con los datos de conexión de tu PostgreSQL:
+Instala JDK 17 o superior y Maven. Configura las variables de entorno de conexión:
 
-```env
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=tienda_ropa
-DB_USER=postgres
-DB_PASSWORD=tu_contraseña
+En PowerShell:
+
+```powershell
+$env:DB_HOST = "localhost"
+$env:DB_PORT = "5432"
+$env:DB_NAME = "tienda_ropa"
+$env:DB_USER = "postgres"
+$env:DB_PASSWORD = "tu_contraseña"
 ```
 
-No compartas ni subas tus credenciales al repositorio.
+También puedes conservarlas en `backend/.env` con el formato `DB_HOST=localhost`, `DB_PORT=5432`, `DB_NAME=tienda_ropa`, `DB_USER=postgres` y `DB_PASSWORD=tu_contraseña`; Spring Boot carga ese archivo al arrancar desde `backend`. El backend usa esos valores por defecto, excepto la contraseña. No compartas ni subas tus credenciales al repositorio.
 
-### 3. Instalar y arrancar la API
+### 3. Arrancar la API Java
 
 ```bash
 cd backend
-npm install
-npm start
+mvn spring-boot:run
 ```
 
 La API estará disponible en `http://localhost:3000`.
@@ -83,11 +84,8 @@ Desde VS Code, abre `frontend/index.html` con Live Server. Inicia Live Server de
 ```text
 tienda-ropa/
 ├── backend/
-│   └── src/
-│       ├── config/        # Conexión con PostgreSQL
-│       ├── controllers/   # Lógica de la API
-│       ├── routes/        # Rutas del servidor
-│       └── app.js         # Inicio de Express
+│   ├── pom.xml            # Dependencias y compilación Maven
+│   └── src/main/java/     # API REST Java con Spring Boot y JDBC
 ├── database/
 │   └── tienda_ropa.sql   # Tablas y datos de ejemplo
 ├── frontend/
